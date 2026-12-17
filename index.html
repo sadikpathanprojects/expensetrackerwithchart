@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Expense Tracker</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101827;
+  --panel: #1b2739;
+  --text: #f4f7fb;
+  --muted: #9aa9bd;
+  --accent: #8fc5ff;
+  --line: #334258;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px 16px 50px;
+}
+
+h1 {
+  font-size: 26px;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 18px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #111c2c;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  width: 100%;
+  background: var(--accent);
+  color: #102033;
+  margin-top: 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.actions button {
+  flex: 1;
+  background: #294563;
+  color: white;
+}
+
+.total {
+  font-size: 34px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 0;
+}
+
+.entry:last-child {
+  border-bottom: none;
+}
+
+.entry strong {
+  display: block;
+}
+
+.entry small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.entry-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.delete {
+  background: #632c35;
+  color: white;
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.hidden {
+  display: none;
+}
+
+.graph-row {
+  margin: 20px 0;
+}
+
+.graph-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.graph-track {
+  height: 18px;
+  background: #111c2c;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.graph-bar {
+  height: 100%;
+  border-radius: 10px;
+  transition: width .4s ease;
+}
+
+.graph-percent {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.graph-total {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+@media(max-width:450px) {
+  .actions { flex-direction: column; }
+  .total { font-size: 30px; }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<h1>💰 My Expense Tracker</h1>
+<p class="subtitle">
+Track expenses and understand where your money goes.
+</p>
+
+<div class="card">
+
+<h2>➕ Add Expense</h2>
+
+<form id="expenseForm">
+
+<label for="amount">Amount (₹)</label>
+<input
+  type="number"
+  id="amount"
+  placeholder="Enter amount"
+  min="0.01"
+  step="0.01"
+  required
+>
+
+<label for="reason">What did you spend on?</label>
+<input
+  type="text"
+  id="reason"
+  placeholder="Example: Groceries"
+  maxlength="200"
+  required
+>
+
+<label for="category">Expense Type</label>
+
+<select id="category" required>
+  <option value="" disabled selected>Select Category</option>
+  <option value="Food">🍔 Food</option>
+  <option value="Shopping">🛍️ Shopping</option>
+  <option value="Gym">🏋️ Gym</option>
+  <option value="Rent">🏠 Rent</option>
+  <option value="Gifts">🎁 Gifts</option>
+  <option value="Payments">💸 Payments to Individuals</option>
+  <option value="Others">📦 Others</option>
+</select>
+
+<button class="primary" type="submit">
++ Add Expense
+</button>
+
+</form>
+</div>
+
+<div class="card">
+
+<h2>Total Spent</h2>
+
+<div class="total" id="totalSpent">₹0</div>
+
+<div class="actions">
+
+<button type="button" id="graphButton">
+📊 Show Graph
+</button>
+
+<button type="button" id="exportButton">
+📄 Export TXT
+</button>
+
+</div>
+
+</div>
+
+<div class="card hidden" id="graphSection">
+
+<h2>📊 Expense Breakdown</h2>
+
+<p class="subtitle">
+Your spending across different categories
+</p>
+
+<div class="graph-total" id="graphTotal"></div>
+
+<div id="graphContainer"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Recent Expenses</h2>
+
+<div id="expenseList"></div>
+
+</div>
+
+</main>
+
+<script>
+
+const STORAGE_KEY = "expenses";
+
+const categories = [
+  "Food",
+  "Shopping",
+  "Gym",
+  "Rent",
+  "Gifts",
+  "Payments",
+  "Others"
+];
+
+const categoryLabels = {
+  Food: "🍔 Food",
+  Shopping: "🛍️ Shopping",
+  Gym: "🏋️ Gym",
+  Rent: "🏠 Rent",
+  Gifts: "🎁 Gifts",
+  Payments: "💸 Payments to Individuals",
+  Others: "📦 Others"
+};
+
+const categoryColors = {
+  Food: "#ffb86c",
+  Shopping: "#bd93f9",
+  Gym: "#50fa7b",
+  Rent: "#8be9fd",
+  Gifts: "#ff79c6",
+  Payments: "#ff5555",
+  Others: "#f1fa8c"
+};
+
+const $ = id => document.getElementById(id);
+
+function loadExpenses() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+let expenses = loadExpenses();
+
+function saveExpenses() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(expenses)
+  );
+}
+
+function formatMoney(amount) {
+  return "₹" + Number(amount).toLocaleString("en-IN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
+
+function getTotal() {
+  return expenses.reduce(
+    (sum, expense) => sum + Number(expense.amount || 0),
+    0
+  );
+}
+
+function getCategory(expense) {
+  return categories.includes(expense.category)
+    ? expense.category
+    : "Others";
+}
+
+function getCategoryTotals() {
+  const totals = {};
+
+  categories.forEach(category => {
+    totals[category] = 0;
+  });
+
+  expenses.forEach(expense => {
+    const category = getCategory(expense);
+    const amount = Number(expense.amount);
+
+    if (Number.isFinite(amount) && amount > 0) {
+      totals[category] += amount;
+    }
+  });
+
+  return totals;
+}
+
+$("expenseForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const amount = Number($("amount").value);
+  const reason = $("reason").value.trim();
+  const category = $("category").value;
+
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    !reason ||
+    !categories.includes(category)
+  ) {
+    alert("Please enter valid expense details.");
+    return;
+  }
+
+  expenses.unshift({
+    id: crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now() + "-" + Math.random(),
+    amount: amount,
+    reason: reason,
+    category: category,
+    date: new Date().toISOString()
+  });
+
+  saveExpenses();
+  renderExpenses();
+
+  $("expenseForm").reset();
+  $("amount").focus();
+});
+
+function deleteExpense(index) {
+  if (!confirm("Delete this expense?")) return;
+
+  expenses.splice(index, 1);
+
+  saveExpenses();
+  renderExpenses();
+}
+
+function renderExpenses() {
+  $("totalSpent").textContent = formatMoney(getTotal());
+
+  const list = $("expenseList");
+  list.replaceChildren();
+
+  if (expenses.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "subtitle";
+    empty.textContent = "No expenses added yet.";
+    list.appendChild(empty);
+  }
+
+  expenses.forEach((expense, index) => {
+    const row = document.createElement("div");
+    row.className = "entry";
+
+    const left = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = expense.reason || "Expense";
+
+    const details = document.createElement("small");
+    const category = getCategory(expense);
+
+    const date = expense.date
+      ? new Date(expense.date)
+      : null;
+
+    const dateText = date && !isNaN(date.getTime())
+      ? date.toLocaleDateString("en-IN")
+      : "";
+
+    details.textContent =
+      categoryLabels[category] +
+      (dateText ? " • " + dateText : "");
+
+    left.append(title, details);
+
+    const right = document.createElement("div");
+    right.className = "entry-right";
+
+    const amount = document.createElement("strong");
+    amount.textContent = formatMoney(expense.amount);
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.type = "button";
+    del.textContent = "Delete";
+
+    del.addEventListener("click", () => {
+      deleteExpense(index);
+    });
+
+    right.append(amount, del);
+    row.append(left, right);
+    list.appendChild(row);
+  });
+
+  if (!$("graphSection").classList.contains("hidden")) {
+    renderGraph();
+  }
+}
+
+function renderGraph() {
+  const totals = getCategoryTotals();
+  const total = getTotal();
+
+  $("graphTotal").textContent =
+    "Total Expenses: " + formatMoney(total);
+
+  const container = $("graphContainer");
+  container.replaceChildren();
+
+  const maxAmount = Math.max(
+    ...Object.values(totals),
+    1
+  );
+
+  categories.forEach(category => {
+    const amount = totals[category];
+
+    const percent = total > 0
+      ? (amount / total) * 100
+      : 0;
+
+    const barWidth = (amount / maxAmount) * 100;
+
+    const row = document.createElement("div");
+    row.className = "graph-row";
+
+    const label = document.createElement("div");
+    label.className = "graph-label";
+
+    const name = document.createElement("span");
+    name.textContent = categoryLabels[category];
+
+    const value = document.createElement("strong");
+    value.textContent = formatMoney(amount);
+
+    label.append(name, value);
+
+    const track = document.createElement("div");
+    track.className = "graph-track";
+
+    const bar = document.createElement("div");
+    bar.className = "graph-bar";
+    bar.style.width = barWidth + "%";
+    bar.style.background = categoryColors[category];
+
+    track.appendChild(bar);
+
+    const percentage = document.createElement("div");
+    percentage.className = "graph-percent";
+    percentage.textContent =
+      percent.toFixed(1) + "% of total spending";
+
+    row.append(label, track, percentage);
+    container.appendChild(row);
+  });
+}
+
+$("graphButton").addEventListener("click", function() {
+  const section = $("graphSection");
+
+  section.classList.toggle("hidden");
+
+  const visible = !section.classList.contains("hidden");
+
+  this.textContent = visible
+    ? "📊 Hide Graph"
+    : "📊 Show Graph";
+
+  if (visible) {
+    renderGraph();
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+});
+
+$("exportButton").addEventListener("click", function() {
+  if (expenses.length === 0) {
+    alert("No expenses to export.");
+    return;
+  }
+
+  let text = "";
+
+  expenses.forEach(expense => {
+    text += `${expense.reason} - ${expense.amount}\n`;
+  });
+
+  text += `\nTotal - ${getTotal().toFixed(2)}`;
+
+  const blob = new Blob([text], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "expenses.txt";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+renderExpenses();
+
+</script>
+
+</body>
+</html>
