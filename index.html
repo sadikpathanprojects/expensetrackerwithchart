@@ -3,37 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f7fc">
 <title>My Expense Tracker</title>
 
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #101827;
-  --panel: #1b2739;
-  --text: #f4f7fb;
-  --muted: #9aa9bd;
-  --accent: #8fc5ff;
-  --line: #334258;
+* {
+  box-sizing: border-box;
 }
 
-* { box-sizing: border-box; }
+:root {
+  --primary: #4776e6;
+  --primary-dark: #345dc2;
+  --background: #f4f7fc;
+  --card: #ffffff;
+  --text: #243047;
+  --muted: #7a879b;
+  --border: #e4eaf3;
+  --danger: #e45b65;
+  --success: #22a77a;
+}
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--background);
   color: var(--text);
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
 main {
-  max-width: 650px;
+  max-width: 760px;
   margin: auto;
-  padding: 20px 16px 50px;
+  padding: 22px 16px 60px;
 }
 
-h1 {
-  font-size: 26px;
-  margin-bottom: 5px;
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 28px;
+  margin-bottom: 6px;
 }
 
 .subtitle {
@@ -42,62 +52,107 @@ h1 {
 }
 
 .card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-  margin-top: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 22px rgba(40,60,100,.045);
+}
+
+.card h2 {
+  font-size: 19px;
+  margin-top: 0;
 }
 
 label {
   display: block;
   margin: 15px 0 7px;
-  color: var(--muted);
   font-size: 14px;
+  font-weight: 600;
 }
 
 input, select {
   width: 100%;
   padding: 13px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: #111c2c;
-  color: white;
-  font-size: 16px;
+  border: 1px solid #dce4f0;
+  border-radius: 11px;
+  background: #fafcff;
+  color: var(--text);
+  font-size: 15px;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #4776e620;
 }
 
 button {
   border: none;
-  border-radius: 10px;
-  padding: 13px;
-  font-size: 15px;
+  border-radius: 11px;
+  padding: 12px 16px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  filter: brightness(.96);
+}
+
+button:focus-visible {
+  outline: 3px solid #90b5ff;
+  outline-offset: 2px;
 }
 
 .primary {
+  background: var(--primary);
+  color: white;
   width: 100%;
-  background: var(--accent);
-  color: #102033;
-  margin-top: 18px;
+  margin-top: 20px;
+}
+
+.secondary {
+  background: #eaf0ff;
+  color: var(--primary-dark);
+}
+
+.success {
+  background: #e5f7ef;
+  color: #16835c;
+}
+
+.danger {
+  background: #fff0f0;
+  color: #cf4650;
+}
+
+.total-card {
+  background: linear-gradient(135deg,#4776e6,#7699f0);
+  color: white;
+  border: none;
+}
+
+.total-card .subtitle {
+  color: #eaf0ff;
+}
+
+.total-amount {
+  font-size: 38px;
+  font-weight: 750;
+  margin: 10px 0;
 }
 
 .actions {
   display: flex;
   gap: 10px;
-  margin-top: 15px;
+  margin-top: 18px;
 }
 
 .actions button {
   flex: 1;
-  background: #294563;
-  color: white;
-}
-
-.total {
-  font-size: 34px;
-  font-weight: bold;
-  margin: 8px 0;
 }
 
 .entry {
@@ -105,20 +160,28 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding: 13px 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .entry:last-child {
   border-bottom: none;
 }
 
-.entry strong {
-  display: block;
+.entry-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.entry small {
+.entry-info strong {
+  display: block;
+  font-size: 15px;
+}
+
+.entry-info small {
+  display: block;
   color: var(--muted);
+  margin-top: 5px;
   font-size: 12px;
 }
 
@@ -127,58 +190,122 @@ button {
   flex-shrink: 0;
 }
 
-.delete {
-  background: #632c35;
-  color: white;
-  padding: 6px 10px;
+.entry-amount {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.entry-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.entry-buttons button {
+  padding: 7px 10px;
   font-size: 12px;
-  margin-top: 5px;
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .graph-row {
   margin: 20px 0;
 }
 
-.graph-label {
+.graph-heading {
   display: flex;
   justify-content: space-between;
   gap: 10px;
   font-size: 14px;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
+}
+
+.graph-heading strong {
+  white-space: nowrap;
 }
 
 .graph-track {
-  height: 18px;
-  background: #111c2c;
-  border-radius: 10px;
+  background: #edf1f7;
+  height: 16px;
+  border-radius: 20px;
   overflow: hidden;
 }
 
 .graph-bar {
   height: 100%;
-  border-radius: 10px;
+  border-radius: 20px;
   transition: width .4s ease;
 }
 
 .graph-percent {
   font-size: 12px;
   color: var(--muted);
-  margin-top: 5px;
+  margin-top: 6px;
 }
 
-.graph-total {
-  font-size: 22px;
-  font-weight: bold;
-  margin: 12px 0;
+.graph-summary {
+  background: #f4f7ff;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  font-weight: 700;
 }
 
-@media(max-width:450px) {
-  .actions { flex-direction: column; }
-  .total { font-size: 30px; }
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 0;
+}
+
+.edit-panel {
+  background: #f6f9ff;
+  border: 1px solid #dce7ff;
+  padding: 18px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-actions button {
+  flex: 1;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media(max-width:480px) {
+  main {
+    padding: 15px 12px 40px;
+  }
+
+  .card {
+    padding: 17px;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+
+  .total-amount {
+    font-size: 32px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .entry {
+    align-items: flex-start;
+  }
 }
 </style>
 </head>
@@ -187,97 +314,160 @@ button {
 
 <main>
 
-<h1>💰 My Expense Tracker</h1>
-<p class="subtitle">
-Track expenses and understand where your money goes.
-</p>
+<header>
+  <h1>💰 My Expense Tracker</h1>
+  <p class="subtitle">
+    Simple spending. Smarter decisions.
+  </p>
+</header>
 
-<div class="card">
+<section class="card total-card">
+  <div class="subtitle">Total Money Spent</div>
 
-<h2>➕ Add Expense</h2>
+  <div class="total-amount" id="totalSpent">
+    ₹0
+  </div>
 
-<form id="expenseForm">
+  <div class="subtitle" id="expenseCount">
+    0 expenses recorded
+  </div>
+</section>
 
-<label for="amount">Amount (₹)</label>
-<input
-  type="number"
-  id="amount"
-  placeholder="Enter amount"
-  min="0.01"
-  step="0.01"
-  required
->
+<section class="card">
 
-<label for="reason">What did you spend on?</label>
-<input
-  type="text"
-  id="reason"
-  placeholder="Example: Groceries"
-  maxlength="200"
-  required
->
+  <h2>➕ Add New Expense</h2>
 
-<label for="category">Expense Type</label>
+  <form id="expenseForm">
 
-<select id="category" required>
-  <option value="" disabled selected>Select Category</option>
-  <option value="Food">🍔 Food</option>
-  <option value="Shopping">🛍️ Shopping</option>
-  <option value="Gym">🏋️ Gym</option>
-  <option value="Rent">🏠 Rent</option>
-  <option value="Gifts">🎁 Gifts</option>
-  <option value="Payments">💸 Payments to Individuals</option>
-  <option value="Others">📦 Others</option>
-</select>
+    <label for="amount">Amount (₹)</label>
+    <input
+      type="number"
+      id="amount"
+      min="0.01"
+      step="0.01"
+      placeholder="Enter amount"
+      required
+    >
 
-<button class="primary" type="submit">
-+ Add Expense
-</button>
+    <label for="reason">What did you spend on?</label>
+    <input
+      type="text"
+      id="reason"
+      maxlength="200"
+      placeholder="Example: Groceries"
+      required
+    >
 
-</form>
-</div>
+    <label for="category">Expense Category</label>
+    <select id="category" required></select>
 
-<div class="card">
+    <button class="primary" type="submit">
+      + Add Expense
+    </button>
 
-<h2>Total Spent</h2>
+  </form>
 
-<div class="total" id="totalSpent">₹0</div>
+</section>
 
-<div class="actions">
+<section class="card">
 
-<button type="button" id="graphButton">
-📊 Show Graph
-</button>
+  <h2>📊 Spending Analysis</h2>
 
-<button type="button" id="exportButton">
-📄 Export TXT
-</button>
+  <p class="subtitle">
+    See exactly where your money is going.
+  </p>
 
-</div>
+  <div class="actions">
 
-</div>
+    <button
+      class="secondary"
+      id="graphButton"
+      type="button"
+    >
+      📊 Show Graph
+    </button>
 
-<div class="card hidden" id="graphSection">
+    <button
+      class="success"
+      id="exportButton"
+      type="button"
+    >
+      📄 Export TXT
+    </button>
 
-<h2>📊 Expense Breakdown</h2>
+  </div>
 
-<p class="subtitle">
-Your spending across different categories
-</p>
+</section>
 
-<div class="graph-total" id="graphTotal"></div>
+<section class="card hidden" id="graphSection">
 
-<div id="graphContainer"></div>
+  <h2>Category-wise Expenses</h2>
 
-</div>
+  <div class="graph-summary" id="graphSummary"></div>
 
-<div class="card">
+  <div id="graphContainer"></div>
 
-<h2>Recent Expenses</h2>
+</section>
 
-<div id="expenseList"></div>
+<section class="card">
 
-</div>
+  <h2>
+    🧾 Recent Expenses
+    <span class="count" id="entryCount"></span>
+  </h2>
+
+  <div class="edit-panel hidden" id="editPanel">
+
+    <h3>✏️ Edit Expense</h3>
+
+    <form id="editForm">
+
+      <label for="editAmount">Amount (₹)</label>
+      <input
+        type="number"
+        id="editAmount"
+        min="0.01"
+        step="0.01"
+        required
+      >
+
+      <label for="editReason">Description</label>
+      <input
+        type="text"
+        id="editReason"
+        maxlength="200"
+        required
+      >
+
+      <label for="editCategory">Category</label>
+      <select id="editCategory" required></select>
+
+      <div class="edit-actions">
+
+        <button
+          class="primary"
+          type="submit"
+        >
+          Save Changes
+        </button>
+
+        <button
+          class="secondary"
+          type="button"
+          id="cancelEdit"
+        >
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <div id="expenseList"></div>
+
+</section>
 
 </main>
 
@@ -286,49 +476,72 @@ Your spending across different categories
 const STORAGE_KEY = "expenses";
 
 const categories = [
-  "Food",
-  "Shopping",
-  "Gym",
-  "Rent",
-  "Gifts",
-  "Payments",
-  "Others"
+  ["Food", "🍔 Food & Dining", "#ff9f43"],
+  ["Groceries", "🛒 Groceries", "#20bf6b"],
+  ["Shopping", "🛍️ Shopping", "#a55eea"],
+  ["Rent", "🏠 Rent", "#3867d6"],
+  ["Bills", "💡 Bills & Utilities", "#f7b731"],
+  ["Fuel", "⛽ Fuel", "#eb3b5a"],
+  ["Transportation", "🚗 Transportation", "#45aaf2"],
+  ["Gym", "🏋️ Gym & Fitness", "#26de81"],
+  ["Gifts", "🎁 Gifts", "#fc5c65"],
+  ["Payments", "💸 Payments to Individuals", "#8854d0"],
+  ["Healthcare", "🏥 Healthcare", "#2bcbba"],
+  ["Personal", "💇 Personal Care", "#fd9644"],
+  ["Entertainment", "🎬 Entertainment", "#778ca3"],
+  ["Subscriptions", "📱 Subscriptions", "#4b7bec"],
+  ["Loans", "🏦 Loans & EMI", "#d1a12a"],
+  ["Household", "🧹 Household", "#0fb9b1"],
+  ["Savings", "💰 Savings & Investments", "#00a8a8"],
+  ["Others", "📦 Others", "#a5b1c2"]
 ];
-
-const categoryLabels = {
-  Food: "🍔 Food",
-  Shopping: "🛍️ Shopping",
-  Gym: "🏋️ Gym",
-  Rent: "🏠 Rent",
-  Gifts: "🎁 Gifts",
-  Payments: "💸 Payments to Individuals",
-  Others: "📦 Others"
-};
-
-const categoryColors = {
-  Food: "#ffb86c",
-  Shopping: "#bd93f9",
-  Gym: "#50fa7b",
-  Rent: "#8be9fd",
-  Gifts: "#ff79c6",
-  Payments: "#ff5555",
-  Others: "#f1fa8c"
-};
 
 const $ = id => document.getElementById(id);
 
+const categoryMap = Object.fromEntries(
+  categories.map(c => [c[0], {
+    label: c[1],
+    color: c[2]
+  }])
+);
+
+function populateCategories(selectId) {
+  const select = $(selectId);
+  select.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select Category";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+
+  select.appendChild(placeholder);
+
+  categories.forEach(category => {
+    const option = document.createElement("option");
+    option.value = category[0];
+    option.textContent = category[1];
+    select.appendChild(option);
+  });
+}
+
+populateCategories("category");
+populateCategories("editCategory");
+
 function loadExpenses() {
   try {
-    const saved = JSON.parse(
+    const data = JSON.parse(
       localStorage.getItem(STORAGE_KEY) || "[]"
     );
-    return Array.isArray(saved) ? saved : [];
+
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
 }
 
 let expenses = loadExpenses();
+let editingIndex = null;
 
 function saveExpenses() {
   localStorage.setItem(
@@ -337,77 +550,112 @@ function saveExpenses() {
   );
 }
 
-function formatMoney(amount) {
-  return "₹" + Number(amount).toLocaleString("en-IN", {
+function money(value) {
+  return "₹" + Number(value).toLocaleString("en-IN", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   });
 }
 
-function getTotal() {
-  return expenses.reduce(
-    (sum, expense) => sum + Number(expense.amount || 0),
-    0
-  );
+function totalExpenses() {
+  return expenses.reduce((sum, e) => {
+    const amount = Number(e.amount);
+    return sum + (Number.isFinite(amount) ? amount : 0);
+  }, 0);
 }
 
-function getCategory(expense) {
-  return categories.includes(expense.category)
-    ? expense.category
+function getCategory(e) {
+  return categoryMap[e.category]
+    ? e.category
     : "Others";
 }
 
-function getCategoryTotals() {
-  const totals = {};
-
-  categories.forEach(category => {
-    totals[category] = 0;
-  });
-
-  expenses.forEach(expense => {
-    const category = getCategory(expense);
-    const amount = Number(expense.amount);
-
-    if (Number.isFinite(amount) && amount > 0) {
-      totals[category] += amount;
-    }
-  });
-
-  return totals;
+function validExpense(amount, reason, category) {
+  return Number.isFinite(amount) &&
+    amount > 0 &&
+    reason.length > 0 &&
+    Boolean(categoryMap[category]);
 }
 
-$("expenseForm").addEventListener("submit", function(event) {
+$("expenseForm").addEventListener("submit", event => {
   event.preventDefault();
 
   const amount = Number($("amount").value);
   const reason = $("reason").value.trim();
   const category = $("category").value;
 
-  if (
-    !Number.isFinite(amount) ||
-    amount <= 0 ||
-    !reason ||
-    !categories.includes(category)
-  ) {
+  if (!validExpense(amount, reason, category)) {
     alert("Please enter valid expense details.");
     return;
   }
 
   expenses.unshift({
-    id: crypto.randomUUID
-      ? crypto.randomUUID()
-      : Date.now() + "-" + Math.random(),
-    amount: amount,
-    reason: reason,
-    category: category,
+    id: Date.now() + "-" + Math.random(),
+    amount,
+    reason,
+    category,
     date: new Date().toISOString()
   });
 
   saveExpenses();
-  renderExpenses();
+  render();
 
   $("expenseForm").reset();
   $("amount").focus();
+});
+
+function startEdit(index) {
+  const e = expenses[index];
+  if (!e) return;
+
+  editingIndex = index;
+
+  $("editAmount").value = e.amount;
+  $("editReason").value = e.reason || "";
+  $("editCategory").value = getCategory(e);
+
+  $("editPanel").classList.remove("hidden");
+
+  $("editPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function cancelEdit() {
+  editingIndex = null;
+  $("editPanel").classList.add("hidden");
+  $("editForm").reset();
+}
+
+$("cancelEdit").addEventListener("click", cancelEdit);
+
+$("editForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (editingIndex === null || !expenses[editingIndex]) {
+    return;
+  }
+
+  const amount = Number($("editAmount").value);
+  const reason = $("editReason").value.trim();
+  const category = $("editCategory").value;
+
+  if (!validExpense(amount, reason, category)) {
+    alert("Please enter valid expense details.");
+    return;
+  }
+
+  expenses[editingIndex] = {
+    ...expenses[editingIndex],
+    amount,
+    reason,
+    category
+  };
+
+  saveExpenses();
+  cancelEdit();
+  render();
 });
 
 function deleteExpense(index) {
@@ -415,65 +663,82 @@ function deleteExpense(index) {
 
   expenses.splice(index, 1);
 
+  cancelEdit();
   saveExpenses();
-  renderExpenses();
+  render();
 }
 
-function renderExpenses() {
-  $("totalSpent").textContent = formatMoney(getTotal());
+function render() {
+  $("totalSpent").textContent = money(totalExpenses());
+
+  $("expenseCount").textContent =
+    expenses.length + " expenses recorded";
+
+  $("entryCount").textContent =
+    "(" + expenses.length + ")";
 
   const list = $("expenseList");
   list.replaceChildren();
 
   if (expenses.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "subtitle";
+    const empty = document.createElement("div");
+    empty.className = "empty";
     empty.textContent = "No expenses added yet.";
     list.appendChild(empty);
   }
 
-  expenses.forEach((expense, index) => {
+  expenses.forEach((e, index) => {
     const row = document.createElement("div");
     row.className = "entry";
 
-    const left = document.createElement("div");
+    const info = document.createElement("div");
+    info.className = "entry-info";
+
     const title = document.createElement("strong");
-    title.textContent = expense.reason || "Expense";
+    title.textContent = e.reason || "Expense";
 
     const details = document.createElement("small");
-    const category = getCategory(expense);
 
-    const date = expense.date
-      ? new Date(expense.date)
-      : null;
+    const category = getCategory(e);
+    const date = e.date ? new Date(e.date) : null;
 
-    const dateText = date && !isNaN(date.getTime())
-      ? date.toLocaleDateString("en-IN")
-      : "";
+    const dateText =
+      date && !isNaN(date.getTime())
+        ? date.toLocaleDateString("en-IN")
+        : "";
 
     details.textContent =
-      categoryLabels[category] +
+      categoryMap[category].label +
       (dateText ? " • " + dateText : "");
 
-    left.append(title, details);
+    info.append(title, details);
 
     const right = document.createElement("div");
     right.className = "entry-right";
 
-    const amount = document.createElement("strong");
-    amount.textContent = formatMoney(expense.amount);
+    const amount = document.createElement("div");
+    amount.className = "entry-amount";
+    amount.textContent = money(e.amount);
+
+    const buttons = document.createElement("div");
+    buttons.className = "entry-buttons";
+
+    const edit = document.createElement("button");
+    edit.className = "secondary";
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => startEdit(index));
 
     const del = document.createElement("button");
-    del.className = "delete";
+    del.className = "danger";
     del.type = "button";
     del.textContent = "Delete";
+    del.addEventListener("click", () => deleteExpense(index));
 
-    del.addEventListener("click", () => {
-      deleteExpense(index);
-    });
+    buttons.append(edit, del);
+    right.append(amount, buttons);
 
-    right.append(amount, del);
-    row.append(left, right);
+    row.append(info, right);
     list.appendChild(row);
   });
 
@@ -482,51 +747,74 @@ function renderExpenses() {
   }
 }
 
+function categoryTotals() {
+  const totals = {};
+
+  categories.forEach(c => {
+    totals[c[0]] = 0;
+  });
+
+  expenses.forEach(e => {
+    const amount = Number(e.amount);
+
+    if (Number.isFinite(amount) && amount > 0) {
+      totals[getCategory(e)] += amount;
+    }
+  });
+
+  return totals;
+}
+
 function renderGraph() {
-  const totals = getCategoryTotals();
-  const total = getTotal();
+  const totals = categoryTotals();
+  const total = totalExpenses();
 
-  $("graphTotal").textContent =
-    "Total Expenses: " + formatMoney(total);
+  const graph = $("graphContainer");
+  graph.replaceChildren();
 
-  const container = $("graphContainer");
-  container.replaceChildren();
+  $("graphSummary").textContent =
+    "Total Spending: " + money(total);
 
-  const maxAmount = Math.max(
+  const sorted = [...categories].sort(
+    (a, b) => totals[b[0]] - totals[a[0]]
+  );
+
+  const max = Math.max(
     ...Object.values(totals),
     1
   );
 
-  categories.forEach(category => {
-    const amount = totals[category];
+  sorted.forEach(category => {
+    const key = category[0];
+    const amount = totals[key];
 
     const percent = total > 0
       ? (amount / total) * 100
       : 0;
 
-    const barWidth = (amount / maxAmount) * 100;
+    const width = (amount / max) * 100;
 
     const row = document.createElement("div");
     row.className = "graph-row";
 
-    const label = document.createElement("div");
-    label.className = "graph-label";
+    const heading = document.createElement("div");
+    heading.className = "graph-heading";
 
-    const name = document.createElement("span");
-    name.textContent = categoryLabels[category];
+    const label = document.createElement("span");
+    label.textContent = category[1];
 
     const value = document.createElement("strong");
-    value.textContent = formatMoney(amount);
+    value.textContent = money(amount);
 
-    label.append(name, value);
+    heading.append(label, value);
 
     const track = document.createElement("div");
     track.className = "graph-track";
 
     const bar = document.createElement("div");
     bar.className = "graph-bar";
-    bar.style.width = barWidth + "%";
-    bar.style.background = categoryColors[category];
+    bar.style.width = width + "%";
+    bar.style.background = category[2];
 
     track.appendChild(bar);
 
@@ -535,8 +823,8 @@ function renderGraph() {
     percentage.textContent =
       percent.toFixed(1) + "% of total spending";
 
-    row.append(label, track, percentage);
-    container.appendChild(row);
+    row.append(heading, track, percentage);
+    graph.appendChild(row);
   });
 }
 
@@ -553,6 +841,7 @@ $("graphButton").addEventListener("click", function() {
 
   if (visible) {
     renderGraph();
+
     section.scrollIntoView({
       behavior: "smooth",
       block: "start"
@@ -560,19 +849,19 @@ $("graphButton").addEventListener("click", function() {
   }
 });
 
-$("exportButton").addEventListener("click", function() {
-  if (expenses.length === 0) {
+$("exportButton").addEventListener("click", () => {
+  if (!expenses.length) {
     alert("No expenses to export.");
     return;
   }
 
   let text = "";
 
-  expenses.forEach(expense => {
-    text += `${expense.reason} - ${expense.amount}\n`;
+  expenses.forEach(e => {
+    text += `${e.reason} - ${e.amount}\n`;
   });
 
-  text += `\nTotal - ${getTotal().toFixed(2)}`;
+  text += `\nTotal - ${totalExpenses().toFixed(2)}`;
 
   const blob = new Blob([text], {
     type: "text/plain;charset=utf-8"
@@ -591,7 +880,7 @@ $("exportButton").addEventListener("click", function() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
-renderExpenses();
+render();
 
 </script>
 
